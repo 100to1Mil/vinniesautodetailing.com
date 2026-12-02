@@ -534,6 +534,8 @@
   <div class="section-title">Detailing<br>Pricing Guide</div>
 
   <div class="legend">
+    <div class="leg leg-int"><span class="pkg">Interior Only</span><span class="desc">Interior half of the Detailing package</span></div>
+    <div class="leg leg-ext"><span class="pkg">Exterior Only</span><span class="desc">Exterior half of the Detailing package</span></div>
     <div class="leg leg-full"><span class="pkg">Detailing</span><span class="desc">Complete interior + exterior</span></div>
   </div>
 
@@ -543,15 +545,15 @@
       <thead>
         <tr>
           <th>Vehicle Size</th><th>Examples</th>
-          <th>Detailing</th>
+          <th>Interior Only</th><th>Exterior Only</th><th>Detailing</th>
         </tr>
       </thead>
       <tbody id="detailing-tbody">
-        <tr><td>Coupe / Small Car</td><td>Mustang, Camaro, Civic, Corolla</td><td><span class="price">Starting at $200</span></td></tr>
-        <tr><td>Sedan / Small SUV / Crossover</td><td>Camry, Accord, RAV4, CR-V, Equinox</td><td><span class="price">Starting at $225</span></td></tr>
-        <tr><td>Mid-Size SUV (3rd Row) / Crew Cab Truck</td><td>Pilot, Explorer, F-150, Ram 1500, Silverado</td><td><span class="price">Starting at $250</span></td></tr>
-        <tr><td>Large SUV</td><td>Tahoe, Suburban, Expedition</td><td><span class="price">Starting at $275</span></td></tr>
-        <tr><td>Lifted / XL / Dually</td><td>Lifted trucks, 2500s, Capped Trucks</td><td><span class="price">Starting at $300</span></td></tr>
+        <tr><td>Coupe / Small Car</td><td>Mustang, Camaro, Civic, Corolla</td><td><span class="price">Starting at $125</span></td><td><span class="price">Starting at $115</span></td><td><span class="price">Starting at $200</span></td></tr>
+        <tr><td>Sedan / Small SUV / Crossover</td><td>Camry, Accord, RAV4, CR-V, Equinox</td><td><span class="price">Starting at $137.50</span></td><td><span class="price">Starting at $127.50</span></td><td><span class="price">Starting at $225</span></td></tr>
+        <tr><td>Mid-Size SUV (3rd Row) / Crew Cab Truck</td><td>Pilot, Explorer, F-150, Ram 1500, Silverado</td><td><span class="price">Starting at $150</span></td><td><span class="price">Starting at $140</span></td><td><span class="price">Starting at $250</span></td></tr>
+        <tr><td>Large SUV</td><td>Tahoe, Suburban, Expedition</td><td><span class="price">Starting at $162.50</span></td><td><span class="price">Starting at $152.50</span></td><td><span class="price">Starting at $275</span></td></tr>
+        <tr><td>Lifted / XL / Dually</td><td>Lifted trucks, 2500s, Capped Trucks</td><td><span class="price">Starting at $175</span></td><td><span class="price">Starting at $165</span></td><td><span class="price">Starting at $300</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -690,6 +692,14 @@
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const db = firebase.database();
 
+  // Interior Only = half of Detailing + $25; Exterior Only = half of Detailing + $15
+  function priceFor(fullText, extra) {
+    const full = parseFloat(String(fullText).replace(/[^0-9.]/g, ''));
+    if (isNaN(full)) return '';
+    const n = full / 2 + extra;
+    return 'Starting at $' + (n % 1 ? n.toFixed(2) : n);
+  }
+
   db.ref('siteData').once('value').then(snap => {
     const data = snap.val();
     if (!data) return;
@@ -702,6 +712,8 @@
           <tr>
             <td>${r.size}</td>
             <td>${r.examples}</td>
+            <td><span class="price">${priceFor(r.full, 25)}</span></td>
+            <td><span class="price">${priceFor(r.full, 15)}</span></td>
             <td><span class="price">${r.full}</span></td>
           </tr>`).join('');
       }
